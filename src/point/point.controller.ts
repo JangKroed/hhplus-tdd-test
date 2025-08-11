@@ -61,11 +61,23 @@ export class PointController {
    */
   @Patch(':id/use')
   async use(
-    @Param('id') id,
+    @Param('id') id: string,
     @Body(ValidationPipe) pointDto: PointDto,
   ): Promise<UserPoint> {
     const userId = Number.parseInt(id);
     const amount = pointDto.amount;
-    return { id: userId, point: amount, updateMillis: Date.now() };
+    if (amount <= 0) {
+      throw new BadRequestException('포인트는 0보다 큰 값이어야 합니다.');
+    }
+
+    const currentPoint = await this.userDb.selectById(userId);
+
+    await this.historyDb.insert(
+      userId,
+      amount,
+      TransactionType.USE,
+      Date.now(),
+    );
+    return this.userDb.insertOrUpdate(userId, currentPoint.point - amount);
   }
 }
