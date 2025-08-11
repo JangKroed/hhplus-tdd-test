@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -46,6 +47,9 @@ export class PointController {
   ): Promise<UserPoint> {
     const userId = Number.parseInt(id);
     const amount = pointDto.amount;
+    if (amount <= 0) {
+      throw new BadRequestException('포인트는 0보다 큰 값이어야 합니다.');
+    }
 
     await this.historyDb.insert(
       userId,
@@ -71,6 +75,9 @@ export class PointController {
     }
 
     const currentPoint = await this.userDb.selectById(userId);
+    if (currentPoint.point < amount) {
+      throw new BadRequestException('포인트가 부족합니다.');
+    }
 
     await this.historyDb.insert(
       userId,
