@@ -41,12 +41,19 @@ export class PointController {
    */
   @Patch(':id/charge')
   async charge(
-    @Param('id') id,
+    @Param('id') id: string,
     @Body(ValidationPipe) pointDto: PointDto,
   ): Promise<UserPoint> {
     const userId = Number.parseInt(id);
     const amount = pointDto.amount;
-    return { id: userId, point: amount, updateMillis: Date.now() };
+
+    await this.historyDb.insert(
+      userId,
+      amount,
+      TransactionType.CHARGE,
+      Date.now(),
+    );
+    return this.userDb.insertOrUpdate(userId, amount);
   }
 
   /**
