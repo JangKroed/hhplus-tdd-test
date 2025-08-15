@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PointController } from './point.controller';
 import { UserPointTable } from '../database/userpoint.table';
 import { PointHistoryTable } from '../database/pointhistory.table';
+import { TransactionType } from './point.model';
 
 describe('PointController', () => {
   let controller: PointController;
@@ -34,6 +35,32 @@ describe('PointController', () => {
         point: 0,
         updateMillis: now,
       });
+    });
+  });
+
+  describe('history', () => {
+    it('should return history', async () => {
+      const userId = '1';
+      const history = await controller.history(userId);
+      expect(history).toEqual([]);
+    });
+
+    it('should point charge history', async () => {
+      const userId = '1';
+      const now = Date.now();
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+
+      await controller.charge(userId, { amount: 100 });
+      const history = await controller.history(userId);
+      expect(history).toEqual([
+        {
+          id: 1,
+          amount: 100,
+          type: TransactionType.CHARGE,
+          timeMillis: now,
+          userId: Number.parseInt(userId),
+        },
+      ]);
     });
   });
 });
