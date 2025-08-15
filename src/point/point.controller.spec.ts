@@ -83,4 +83,31 @@ describe('PointController', () => {
       });
     });
   });
+
+  describe('use', () => {
+    it('should throw error if amount is not a positive number', async () => {
+      const userId = '1';
+      await expect(controller.use(userId, { amount: -1 })).rejects.toThrow(
+        new BadRequestException('포인트는 0보다 큰 값이어야 합니다.'),
+      );
+    });
+
+    it('should throw error if amount is greater than point', async () => {
+      const userId = '1';
+      await expect(controller.use(userId, { amount: 100 })).rejects.toThrow(
+        new BadRequestException('포인트가 부족합니다.'),
+      );
+    });
+
+    it('use point', async () => {
+      const userId = '1';
+      await controller.charge(userId, { amount: 100 });
+      const point = await controller.use(userId, { amount: 100 });
+      expect(point).toEqual({
+        id: 1,
+        point: 0,
+        updateMillis: Date.now(),
+      });
+    });
+  });
 });
