@@ -3,6 +3,7 @@ import { PointController } from './point.controller';
 import { UserPointTable } from '../database/userpoint.table';
 import { PointHistoryTable } from '../database/pointhistory.table';
 import { TransactionType } from './point.model';
+import { BadRequestException } from '@nestjs/common';
 
 describe('PointController', () => {
   let controller: PointController;
@@ -61,6 +62,25 @@ describe('PointController', () => {
           userId: Number.parseInt(userId),
         },
       ]);
+    });
+  });
+
+  describe('charge', () => {
+    it('should throw error if amount is not a positive number', async () => {
+      const userId = '1';
+      await expect(controller.charge(userId, { amount: -1 })).rejects.toThrow(
+        new BadRequestException('포인트는 0보다 큰 값이어야 합니다.'),
+      );
+    });
+
+    it('charge point', async () => {
+      const userId = '1';
+      const point = await controller.charge(userId, { amount: 100 });
+      expect(point).toEqual({
+        id: 1,
+        point: 100,
+        updateMillis: Date.now(),
+      });
     });
   });
 });
